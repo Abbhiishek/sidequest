@@ -1,6 +1,6 @@
 # sidequest
 
-Turborepo monorepo.
+Turborepo monorepo. Uses **pnpm** only — npm and yarn installs are blocked.
 
 - `apps/client`
 - `apps/server`

@@ -2,6 +2,7 @@
   "name": "sidequest",
   "private": true,
   "scripts": {
+    "preinstall": "npx -y only-allow@1.2.2 pnpm",
     "build": "turbo run build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
@@ -16,6 +17,9 @@
   },
   "packageManager": "pnpm@10.28.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=22",
+    "pnpm": ">=10.28.0",
+    "npm": "please-use-pnpm",
+    "yarn": "please-use-pnpm"
   }
 }
