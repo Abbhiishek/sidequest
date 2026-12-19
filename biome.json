@@ -15,7 +15,8 @@
       "!**/build",
       "!**/.turbo",
       "!**/coverage",
-      "!pnpm-lock.yaml"
+      "!pnpm-lock.yaml",
+      "!**/migrations/meta"
     ]
   },
   "formatter": {
@@ -142,7 +143,7 @@
                 "selector": {
                   "kind": "typeProperty"
                 },
-                "formats": ["camelCase", "CONSTANT_CASE"]
+                "formats": ["camelCase", "CONSTANT_CASE", "PascalCase"]
               }
             ]
           }
@@ -174,6 +175,16 @@
         "rules": {
           "style": {
             "noProcessEnv": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/admin/**"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUndeclaredDependencies": "off"
           }
         }
       }

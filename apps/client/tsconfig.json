@@ -1,0 +1,17 @@
+{
+  "extends": "@sidequest/typescript-config/react.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "types": ["vite/client"],
+    "rootDirs": [".", "./.react-router/types"]
+  },
+  "include": [
+    "app",
+    "workers",
+    "cloudflare.config.ts",
+    "react-router.config.ts",
+    "vite.config.ts",
+    ".react-router/types/**/*",
+    ".cloudflare/types"
+  ]
+}

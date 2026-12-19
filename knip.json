@@ -2,6 +2,19 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {},
+    "apps/server": {
+      "entry": ["cloudflare.config.ts", "src/index.ts", "scripts/*.ts"]
+    },
+    "apps/client": {
+      "entry": ["cloudflare.config.ts", "workers/app.ts", "app/routes/**/*.tsx"]
+    },
+    "apps/admin": {
+      "entry": [
+        "cloudflare.config.ts",
+        "app/**/{page,layout,route,loading,error,not-found}.{ts,tsx}"
+      ],
+      "ignoreDependencies": ["next"]
+    },
     "packages/*": {
       "entry": ["src/**/*.ts"],
       "project": ["src/**/*.ts"]

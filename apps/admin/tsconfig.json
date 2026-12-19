@@ -1,0 +1,18 @@
+{
+  "extends": "@sidequest/typescript-config/react.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "jsx": "preserve",
+    "types": ["vinext/types"],
+    "paths": {
+      "@/*": ["./*"]
+    }
+  },
+  "include": [
+    "app",
+    "cloudflare.config.ts",
+    "next.config.ts",
+    "vite.config.ts",
+    ".cloudflare/types"
+  ]
+}

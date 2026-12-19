@@ -1,0 +1,4 @@
+# Dummy values for tests only (vitest runs in "test" mode). Never put real secrets here.
+BETTER_AUTH_SECRET=test-secret-test-secret-test-secret-0000
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=

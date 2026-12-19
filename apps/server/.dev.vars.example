@@ -1,0 +1,6 @@
+# Copy to .dev.vars (git-ignored) for local development.
+# Generate the secret with: openssl rand -base64 32
+BETTER_AUTH_SECRET=
+# Google Cloud Console > APIs & Services > Credentials > OAuth client ID (Web application)
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=

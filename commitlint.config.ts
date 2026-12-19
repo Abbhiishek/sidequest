@@ -11,6 +11,7 @@ const config: UserConfig = {
         "server",
         "admin",
         "db",
+        "auth",
         "env",
         "validators",
         "typescript-config",

@@ -2,26 +2,56 @@
 
 Turborepo monorepo. Uses **pnpm** only — npm and yarn installs are blocked.
 
-## Layout
+## Stack
 
-| Path                         | What                                                |
-| ---------------------------- | --------------------------------------------------- |
-| `apps/client`                | Client app (empty)                                  |
-| `apps/server`                | Server app (empty)                                  |
-| `apps/admin`                 | Admin app (empty)                                   |
-| `packages/db`                | Database package (empty)                            |
-| `packages/env`               | `createEnv()` — zod-validated environment variables |
-| `packages/validators`        | Shared zod schemas (`@sidequest/validators/<file>`) |
-| `packages/typescript-config` | Strict `tsconfig` presets                           |
-| `packages/vitest-config`     | Shared Vitest defaults                              |
+Everything runs on Cloudflare Workers and is managed with the [`cf` CLI](https://developers.cloudflare.com/cf/)
+(`cloudflare.config.ts` in each app, no Wrangler config).
+
+| Path                         | What                                                                |
+| ---------------------------- | ------------------------------------------------------------------- |
+| `apps/client`                | Player-facing site: React Router v8 (SSR) + Tailwind on Workers     |
+| `apps/admin`                 | Admin panel: Next.js App Router via vinext + Tailwind on Workers    |
+| `apps/server`                | API: Hono on Workers, typed RPC client, zod validation, D1 binding  |
+| `packages/auth`              | Better Auth (Google sign-in): server instance and browser client    |
+| `packages/db`                | Drizzle schema (one table per file, see its README), D1, migrations |
+| `packages/env`               | `createEnv()` — zod-validated environment variables                 |
+| `packages/validators`        | Shared zod schemas (`@sidequest/validators/<file>`)                 |
+| `packages/typescript-config` | Strict `tsconfig` presets                                           |
+| `packages/vitest-config`     | Shared Vitest defaults                                              |
+
+`client` and `admin` reach the API through a **service binding** (`env.API`) using the typed client
+from `@sidequest/server/client`, so there is no public network hop and the API types flow end to end.
+Both apps also proxy browser requests for `/api/*` to the server, so the API and Better Auth
+(`/api/auth/*`) are same-origin on each app's domain and sign-in cookies stay first-party.
 
 ## Getting started
 
 ```bash
-nvm use            # Node version from .nvmrc
-corepack enable    # pnpm version from package.json "packageManager"
-pnpm install       # also installs git hooks
+nvm use                 # Node version from .nvmrc
+corepack enable         # pnpm version from package.json "packageManager"
+pnpm install            # also installs git hooks
+cp apps/server/.dev.vars.example apps/server/.dev.vars   # then fill in the secret and Google keys
+pnpm db:migrate:local   # create the local D1 database
+pnpm dev                # server :8787, client :5173, admin :5174
 ```
+
+## Database
+
+1. Change the schema in `packages/db/src/schema/`, following the rules in `packages/db/README.md`
+   (one table per file, named after the table, grouped in folders).
+2. `pnpm db:generate` writes a SQL migration to `packages/db/migrations`.
+3. `pnpm db:migrate:local` applies it to the local D1 database; `pnpm db:migrate:remote` to production.
+
+## Deploying
+
+1. `cf auth login` (or set `CLOUDFLARE_API_TOKEN` in CI).
+2. `cf d1 create sidequest-db`, then put the returned ID in `DATABASE_ID` in `apps/server/bindings.ts`.
+3. Set the server secrets (`BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) and add
+   the production hosts to `AUTH_ALLOWED_HOSTS` in `apps/server/bindings.ts`. See
+   `packages/auth/README.md`.
+4. `pnpm db:migrate:remote`.
+5. `pnpm --filter @sidequest/server deploy`, then `@sidequest/client` and `@sidequest/admin`.
+   Deploy the server first: the other two bind to it.
 
 ## Scripts
 
@@ -34,6 +64,7 @@ pnpm check         # Biome: format + lint + imports (read-only)
 pnpm check:fix     # apply safe Biome fixes
 pnpm check:ci      # strict Biome check used in CI
 pnpm knip          # unused files, exports and dependencies
+pnpm db:generate   # Drizzle migration from the schema
 ```
 
 ## Dependencies
@@ -59,3 +90,6 @@ Conventions enforced by Biome: kebab-case file names, no `any`, no non-null asse
 namespaces, `import type` for types, `node:` import protocol, no barrel files or `export *`, and no
 direct `process.env` access outside `*.config.*` files and `packages/env` — read env through
 `createEnv()` from `@sidequest/env`.
+
+`apps/admin` turns off Biome's undeclared-dependency check: vinext provides `next/*` imports
+without the `next` package being installed.
