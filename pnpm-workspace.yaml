@@ -1,3 +1,24 @@
 packages:
   - "apps/*"
   - "packages/*"
+
+# Single source of truth for dependency versions.
+# Workspaces reference these with "catalog:" instead of a version.
+catalogMode: strict
+
+catalog:
+  "@biomejs/biome": 2.6.11
+  "@commitlint/cli": 21.3.0
+  "@commitlint/config-conventional": 21.3.0
+  "@commitlint/types": 21.3.0
+  "@types/node": 26.6.12
+  knip: 6.56.2
+  lefthook: 2.3.3
+  turbo: 2.11.17
+  typescript: 7.1.2
+  vitest: 5.1.2
+  zod: 4.6.7
+
+# lefthook's postinstall only installs hooks; the root "prepare" script already does that.
+ignoredBuiltDependencies:
+  - lefthook

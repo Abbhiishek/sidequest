@@ -1,0 +1,4 @@
+{
+  "extends": "@sidequest/typescript-config/node.json",
+  "include": ["src"]
+}
