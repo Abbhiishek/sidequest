@@ -6,7 +6,8 @@
       "entry": ["cloudflare.config.ts", "src/index.ts", "scripts/*.ts"]
     },
     "apps/client": {
-      "entry": ["cloudflare.config.ts", "workers/app.ts", "app/routes/**/*.tsx"]
+      "entry": ["cloudflare.config.ts", "workers/app.ts", "app/routes/**/*.tsx"],
+      "ignoreUnresolved": ["^\\./\\+types/"]
     },
     "apps/admin": {
       "entry": [
