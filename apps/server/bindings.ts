@@ -1,16 +1,16 @@
 import { bindings, type InferEnv } from "cf/config";
 
-/**
- * D1 database ID. Replace the placeholder with the real ID from `cf d1 create sidequest-db`
- * before the first deploy. Local development and local migrations work with any UUID.
- */
-export const DATABASE_ID = "00000000-0000-4000-8000-000000000000";
+/** Cloudflare account every app deploys to. It holds the `kabootr.com` zone. */
+export const CLOUDFLARE_ACCOUNT_ID = "b2ff5ef608668800e397ed3448dec0c8";
+
+/** ID of the `sidequest-db` D1 database. The local database is keyed by it too. */
+export const DATABASE_ID = "89160b65-7dbf-4bcc-8a4b-88c9843fc43b";
 
 /** Hosts allowed to serve auth routes. client and admin proxy `/api/*` with their own host. */
 const AUTH_ALLOWED_HOSTS = {
   development: ["localhost:5173", "localhost:5174"],
-  // TODO: add the production client and admin hosts before the first deploy.
-  production: [],
+  // Keep in step with `domains` in the client and admin cloudflare.config.ts.
+  production: ["sidequest.kabootr.com", "sidequest-admin.kabootr.com"],
 } satisfies Record<string, string[]>;
 
 /**

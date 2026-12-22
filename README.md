@@ -44,14 +44,23 @@ pnpm dev                # server :8787, client :5173, admin :5174
 
 ## Deploying
 
-1. `cf auth login` (or set `CLOUDFLARE_API_TOKEN` in CI).
-2. `cf d1 create sidequest-db`, then put the returned ID in `DATABASE_ID` in `apps/server/bindings.ts`.
-3. Set the server secrets (`BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) and add
-   the production hosts to `AUTH_ALLOWED_HOSTS` in `apps/server/bindings.ts`. See
-   `packages/auth/README.md`.
+The client runs on `sidequest.kabootr.com` and the admin on `sidequest-admin.kabootr.com`. The server
+has no public URL. The Cloudflare account must be the one that holds the `kabootr.com` zone.
+
+First deploy:
+
+1. In `apps/server`, run `pnpm exec cf auth login`.
+2. The account and the `sidequest-db` D1 database are set in `apps/server/bindings.ts`. To use others,
+   change the IDs there.
+3. Copy `apps/server/.dev.vars.example` to `apps/server/.dev.vars.production` (git-ignored) and fill it
+   in, with a different `BETTER_AUTH_SECRET` from your local one.
 4. `pnpm db:migrate:remote`.
-5. `pnpm --filter @sidequest/server deploy`, then `@sidequest/client` and `@sidequest/admin`.
-   Deploy the server first: the other two bind to it.
+5. `pnpm --filter @sidequest/server run deploy --secrets-file .dev.vars.production`
+6. `pnpm --filter @sidequest/client run deploy`
+7. `pnpm --filter @sidequest/admin run deploy`
+
+Later deploys need only steps 4 to 7, without `--secrets-file`. Keep the `run`: plain `pnpm deploy` is a
+different, built-in pnpm command.
 
 ## Scripts
 
