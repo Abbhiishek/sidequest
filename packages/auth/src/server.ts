@@ -2,6 +2,7 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import type { Database } from "@sidequest/db/client";
 import { schema } from "@sidequest/db/schema";
 import { betterAuth } from "better-auth";
+import { admin } from "better-auth/plugins/admin";
 
 export type AuthOptions = {
   db: Database;
@@ -25,6 +26,8 @@ export function createAuth({ db, secret, allowedHosts, google }: AuthOptions) {
     baseURL: { allowedHosts },
     database: drizzleAdapter(db, { provider: "sqlite", schema }),
     socialProviders: hasGoogle ? { google } : {},
+    // Adds `user.role`. New users get "user"; its /api/auth/admin/* endpoints require "admin".
+    plugins: [admin()],
     advanced: {
       // Trust x-forwarded-host/proto: they are set by our own client/admin proxies.
       trustedProxyHeaders: true,

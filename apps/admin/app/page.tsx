@@ -6,7 +6,9 @@ import { AuthButtons } from "./components/auth-buttons.tsx";
 async function getApi() {
   const requestHeaders = await headers();
   const host = requestHeaders.get("host") ?? "localhost";
-  const protocol = requestHeaders.get("x-forwarded-proto") ?? "https";
+  // The protocol picks the session cookie's name, so it has to be right in local development too.
+  const fallback = host.startsWith("localhost") ? "http" : "https";
+  const protocol = requestHeaders.get("x-forwarded-proto") ?? fallback;
   return createServiceApiClient(env.API, {
     url: `${protocol}://${host}/`,
     headers: requestHeaders,
@@ -15,19 +17,30 @@ async function getApi() {
 
 export default async function AdminHome() {
   const api = await getApi();
-  const [health, me] = await Promise.all([api.api.health.$get(), api.api.me.$get()]);
-  const user = me.ok ? await me.json() : null;
+  // The server decides who is an admin; this page only shows its answer.
+  const response = await api.api.admin.session.$get();
+  const admin = response.ok ? await response.json() : null;
+
+  if (!admin) {
+    const signedIn = response.status === 403;
+    return (
+      <main className="mx-auto flex max-w-md flex-col items-start gap-4 p-8">
+        <h1 className="text-3xl font-semibold">sidequest admin</h1>
+        <p>
+          {signedIn ? "This account does not have admin access." : "Sign in with an admin account."}
+        </p>
+        <AuthButtons signedIn={signedIn} />
+      </main>
+    );
+  }
 
   return (
     <main className="mx-auto max-w-4xl p-8">
       <header className="flex items-center justify-between">
         <h1 className="text-3xl font-semibold">sidequest admin</h1>
-        <AuthButtons signedIn={user !== null} />
+        <AuthButtons signedIn />
       </header>
-      <p className="mt-6">
-        API status: <span className="font-mono">{health.ok ? "ok" : "error"}</span>
-      </p>
-      <p className="mt-2">{user ? `Signed in as ${user.email}` : "Not signed in."}</p>
+      <p className="mt-6">Signed in as {admin.email}</p>
     </main>
   );
 }

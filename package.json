@@ -11,6 +11,7 @@
     "db:generate": "pnpm --filter @sidequest/db db:generate",
     "db:migrate:local": "pnpm --filter @sidequest/server db:migrate:local",
     "db:migrate:remote": "pnpm --filter @sidequest/server db:migrate:remote",
+    "set-role": "pnpm --filter @sidequest/server set-role",
     "lint": "biome lint .",
     "lint:fix": "biome lint --write .",
     "format": "biome format --write .",

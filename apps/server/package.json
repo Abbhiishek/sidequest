@@ -14,7 +14,8 @@
     "test": "vitest run",
     "check-types": "cf workers types && tsc --noEmit",
     "db:migrate:local": "node scripts/d1-migrate.ts --local",
-    "db:migrate:remote": "node scripts/d1-migrate.ts"
+    "db:migrate:remote": "node scripts/d1-migrate.ts",
+    "set-role": "node scripts/set-role.ts"
   },
   "dependencies": {
     "@hono/zod-validator": "catalog:",

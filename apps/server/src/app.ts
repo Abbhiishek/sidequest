@@ -4,6 +4,7 @@ import { games } from "@sidequest/db/schema/game/games";
 import { paginationSchema } from "@sidequest/validators/common";
 import { desc } from "drizzle-orm";
 import { Hono } from "hono";
+import { adminRoutes } from "./admin.ts";
 import { getAuth } from "./auth.ts";
 import { type AppEnv, requireSession, sessionMiddleware } from "./session.ts";
 
@@ -21,6 +22,7 @@ export const app = new Hono<AppEnv>()
     const { user } = c.var.session;
     return c.json({ id: user.id, name: user.name, email: user.email, image: user.image ?? null });
   })
+  .route("/admin", adminRoutes)
   .get("/games", zValidator("query", paginationSchema), async (c) => {
     const { page, pageSize } = c.req.valid("query");
     const db = createDb(c.env.DB);

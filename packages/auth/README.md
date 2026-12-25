@@ -11,6 +11,21 @@ service binding, adding `x-forwarded-host`. Better Auth builds the callback URL 
 for that host, so each app signs users in on its own domain. Server-side code in both apps
 forwards the incoming cookie when it calls the API, and the server reads the session from it.
 
+## Admin access
+
+Users have a `role`: `user` by default, or `admin`. The server guards everything under `/api/admin`
+with `requireAdmin` (`apps/server/src/admin.ts`), so new admin routes belong there. The admin site
+only shows what the server allows.
+
+The person signs in once so their account exists, then you grant the role from the repo root:
+
+```bash
+pnpm set-role someone@example.com admin           # live database
+pnpm set-role someone@example.com admin --local   # local database
+```
+
+Use `user` instead of `admin` to take access away. Either change applies on the next request.
+
 ## Setup
 
 1. In Google Cloud Console, create an OAuth client ID (Web application) with these redirect URIs:

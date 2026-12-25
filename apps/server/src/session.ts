@@ -29,3 +29,19 @@ export const requireSession = createMiddleware<AppEnv & { Variables: { session: 
     await next();
   },
 );
+
+/** Rejects signed-out requests with 401 and users without the admin role with 403. */
+export const requireAdmin = createMiddleware<AppEnv & { Variables: { session: Session } }>(
+  async (c, next) => {
+    // The type says a session is present, but only this check makes it so.
+    const session: Session | null = c.get("session");
+    if (!session) {
+      throw new HTTPException(401, { message: "Sign in required" });
+    }
+    // Better Auth stores several roles as a comma-separated list.
+    if (!session.user.role?.split(",").includes("admin")) {
+      throw new HTTPException(403, { message: "Admin access required" });
+    }
+    await next();
+  },
+);

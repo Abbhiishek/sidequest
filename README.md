@@ -74,6 +74,7 @@ pnpm check:fix     # apply safe Biome fixes
 pnpm check:ci      # strict Biome check used in CI
 pnpm knip          # unused files, exports and dependencies
 pnpm db:generate   # Drizzle migration from the schema
+pnpm set-role <email> <admin|user>   # admin access, see packages/auth/README.md
 ```
 
 ## Dependencies
